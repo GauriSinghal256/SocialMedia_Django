@@ -1,0 +1,94 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Home Page</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            display: flex;
+            height: 100%;
+        }
+
+        /* Left side: background image */
+        .left {
+            flex: 2; /* 2/5 of screen */
+            background: url('{% static "media.jpg" %}') no-repeat center center/cover;
+        }
+
+        /* Right side: black background with content */
+        .right {
+            flex: 3; /* 3/5 of screen */
+            background-color: #000;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .right img {
+            margin-bottom: 40px;
+        }
+
+        a {
+            display: block;
+            text-decoration: none;
+            background: linear-gradient(45deg, #ff4b2b, #ff416c);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 10px 0;
+            transition: 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 65, 108, 0.5);
+            width: 200px;
+            text-align: center;
+        }
+
+        a:hover {
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(255, 65, 108, 0.7);
+        }
+
+        @media screen and (max-width: 768px) {
+            /* Stack vertically on smaller screens */
+            .container {
+                flex-direction: column;
+            }
+            .left, .right {
+                flex: none;
+                width: 100%;
+                height: 50%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="left"></div>
+        <div class="right">
+            <img src="{% static 'FullLogo.png' %}" alt="Tweetbar Logo" height="250">
+            <h1>Welcome to TweetBar</h1>
+            <a href="{% url 'tweet_list' %}">Go to Tweet Page</a>
+            <a href="{% url 'register' %}">Register</a>
+            <a href="{% url 'login' %}">Login</a>
+        </div>
+    </div>
+</body>
+</html>

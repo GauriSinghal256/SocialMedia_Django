@@ -1,0 +1,86 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Chai aur Tweet
+{% endblock %}
+
+{% block content %}
+<h1 class="text-center mt-4">Welcome to the Tweet Page</h1>
+<a class="btn btn-primary mb-4" href="{% url 'tweet_create' %}">Create a tweet</a>
+
+<div class="container">
+    <div class="masonry">
+        {% for tweet in tweets %}
+            <div class="card">
+                {% if tweet.photo %}
+                    <img src="{{ tweet.photo.url }}" class="card-img-top" alt="{{ tweet.text|truncatewords:5 }}">
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ tweet.user.username }}</h5>
+                    <p class="card-text">{{ tweet.text }}</p>
+                    {% if tweet.user == user %}
+                        <a href="{% url 'tweet_edit' tweet.id %}" class="btn btn-primary btn-sm">Edit</a>
+                        <a href="{% url 'tweet_delete' tweet.id %}" class="btn btn-danger btn-sm">Delete</a>
+                    {% endif %}
+                    {% if tweet.user != user %}
+                       <div class="position-absolute bottom-0 start-0 p-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" 
+                        viewBox="0 0 640 640" >
+                        <path d="M305 151.1L320 171.8L335 151.1C360 116.5 400.2 96 442.9 96C516.4 96 576 155.6 576 229.1L576 231.7C576 343.9 436.1 474.2 363.1 529.9C350.7 539.3 335.5 544 320 544C304.5 544 289.2 539.4 276.9 529.9C203.9 474.2 64 343.9 64 231.7L64 229.1C64 155.6 123.6 96 197.1 96C239.8 96 280 116.5 305 151.1z"/>
+                       </svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" 
+                        viewBox="0 0 640 640">
+                        <path d="M576 304C576 436.5 461.4 544 320 544C282.9 544 247.7 536.6 215.9 523.3L97.5 574.1C88.1 578.1 77.3 575.8 70.4 568.3C63.5 560.8 62 549.8 66.8 540.8L115.6 448.6C83.2 408.3 64 358.3 64 304C64 171.5 178.6 64 320 64C461.4 64 576 171.5 576 304z"/>
+                    </svg>
+                      </div>
+                   {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+/* Masonry layout */
+.masonry {
+    column-count: 5;          /* number of columns on large screens */
+    column-gap: 1rem;         /* space between columns */
+    padding: 0.5rem;
+}
+
+.masonry .card {
+    display: inline-block;
+    width: 100%;
+    margin-bottom: 1rem;
+    break-inside: avoid;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+/* Images inside cards */
+.masonry .card img {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: cover;
+}
+
+/* Responsive breakpoints */
+@media (max-width: 1400px) {
+    .masonry { column-count: 4; }
+}
+
+@media (max-width: 1200px) {
+    .masonry { column-count: 3; }
+}
+
+@media (max-width: 768px) {
+    .masonry { column-count: 2; }
+}
+
+@media (max-width: 576px) {
+    .masonry { column-count: 1; }
+}
+</style>
+{% endblock %}

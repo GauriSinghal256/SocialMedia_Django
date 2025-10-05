@@ -1,0 +1,55 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}
+{{ profile_user.username }}'s Profile
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <!-- Profile Sidebar -->
+        <div class="col-md-4">
+            <div class="card text-center">
+                {% if profile_user.profile.avatar %}
+                    <img src="{{ profile_user.profile.avatar.url }}" class="card-img-top rounded-circle mx-auto mt-3" style="width:150px; height:150px; object-fit:cover;">
+                {% else %}
+                    <img src="{% static 'default_avatar.png' %}" class="card-img-top rounded-circle mx-auto mt-3" style="width:150px; height:150px; object-fit:cover;">
+                {% endif %}
+                <div class="card-body">
+                    <h3>{{ profile_user.username }}</h3>
+                    <p>{{ profile_user.profile.bio }}</p>
+                    {% if profile_user.profile.location %}
+                        <p><i class="bi bi-geo-alt"></i> {{ profile_user.profile.location }}</p>
+                    {% endif %}
+                    {% if profile_user.profile.website %}
+                        <p><a href="{{ profile_user.profile.website }}" target="_blank">{{ profile_user.profile.website }}</a></p>
+                    {% endif %}
+                    {% if user == profile_user %}
+                        <a href="{% url 'profile_edit' username=user.username %}" class="btn btn-primary btn-sm">Edit Profile</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Tweets Section -->
+        <div class="col-md-8">
+            <h4>Tweets</h4>
+            {% for tweet in tweets %}
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <p>{{ tweet.text }}</p>
+                        {% if tweet.photo %}
+                            <img src="{{ tweet.photo.url }}" class="img-fluid rounded">
+                        {% endif %}
+                        <small class="text-muted">Posted on {{ tweet.created_at|date:"M d, Y H:i" }}</small>
+                    </div>
+                </div>
+            {% empty %}
+                <p>{{ profile_user.username }} has not posted any tweets yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

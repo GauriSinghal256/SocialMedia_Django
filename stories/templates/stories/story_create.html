@@ -1,0 +1,10 @@
+{% extends "layout.html" %}
+{% block content %}
+<h2>Create Story</h2>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <input type="file" name="images" multiple>
+  <button type="submit" class="btn btn-success">Save</button>
+</form>
+{% endblock %}

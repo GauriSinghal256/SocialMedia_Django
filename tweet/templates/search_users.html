@@ -1,0 +1,26 @@
+{% extends "layout.html" %}
+
+{% block title %}Search Users{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Search Users</h2>
+    <form method="get" action="{% url 'search_users' %}" class="d-flex mb-4">
+        <input type="text" name="q" class="form-control me-2" placeholder="Search by username or email..." value="{{ query }}">
+        <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+
+    {% if users %}
+        <ul class="list-group">
+            {% for u in users %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    {{ u.username }} ({{ u.email }})
+                    <a href="{% url 'profile' username=u.username %}" class="btn btn-sm btn-outline-info">View Profile</a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% elif query %}
+        <p>No users found for "<strong>{{ query }}</strong>"</p>
+    {% endif %}
+</div>
+{% endblock %}

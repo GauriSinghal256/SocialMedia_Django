@@ -1,0 +1,23 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2>All Stories</h2>
+
+    {% for story in stories %}
+    <div class="card mb-3">
+        <div class="card-body">
+            <h5>{{ story.title }}</h5>
+            <p>{{ story.description }}</p>
+            <p class="text-muted">By {{ story.user.username }}</p>
+
+            {% for img in story.storyimage_set.all %}
+                 <img src="{{ img.image.url }}" class="img-fluid rounded mb-2" width="200">
+            {% endfor %}
+
+        </div>
+    </div>
+    {% empty %}
+    <p>No stories yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}
