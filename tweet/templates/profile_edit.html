@@ -6,27 +6,135 @@ Edit Profile
 {% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-    <h2>Edit Profile</h2>
-    <div class="row">
-        <div class="col-md-6">
-            <form method="POST" enctype="multipart/form-data">
-                {% csrf_token %}
-                {{ form.as_p }}
-                <button type="submit" class="btn btn-success">Save Changes</button>
-                <a href="{% url 'profile' username=profile_user.username %}" class="btn btn-secondary">Cancel</a>
-            </form>
+<div class="form-container" style="max-width: 800px;">
+    <div class="form-card">
+        <div class="form-header">
+            <h2>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="me-2" style="display: inline-block; vertical-align: middle;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+                Edit Profile
+            </h2>
+            <p>Update your profile information</p>
         </div>
 
-        <!-- Current Avatar Preview -->
-        <div class="col-md-6 text-center">
-            <h5>Current Avatar</h5>
-            {% if profile_user.profile.avatar %}
-                <img src="{{ profile_user.profile.avatar.url }}" class="rounded-circle" style="width:150px; height:150px; object-fit:cover;">
-            {% else %}
-                <img src="{% static 'default_avatar.png' %}" class="rounded-circle" style="width:150px; height:150px; object-fit:cover;">
-            {% endif %}
+        <div class="row">
+            <div class="col-md-7">
+                <form method="POST" enctype="multipart/form-data" class="modern-form">
+                    {% csrf_token %}
+                    
+                    <div class="form-group">
+                        <label for="{{ form.bio.id_for_label }}" class="form-label">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                            Bio
+                        </label>
+                        {{ form.bio }}
+                        {% if form.bio.errors %}
+                            <div class="error-message">{{ form.bio.errors }}</div>
+                        {% endif %}
+                        <small class="help-text">Tell us about yourself (max 500 characters)</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.avatar.id_for_label }}" class="form-label">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            Profile Picture
+                        </label>
+                        <div class="file-input-wrapper">
+                            {{ form.avatar }}
+                        </div>
+                        {% if form.avatar.errors %}
+                            <div class="error-message">{{ form.avatar.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.location.id_for_label }}" class="form-label">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            Location
+                        </label>
+                        {{ form.location }}
+                        {% if form.location.errors %}
+                            <div class="error-message">{{ form.location.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.website.id_for_label }}" class="form-label">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+                            </svg>
+                            Website
+                        </label>
+                        {{ form.website }}
+                        {% if form.website.errors %}
+                            <div class="error-message">{{ form.website.errors }}</div>
+                        {% endif %}
+                        <small class="help-text">Include https:// in the URL</small>
+                    </div>
+
+                    <div class="form-actions">
+                        <a href="{% url 'profile' username=profile_user.username %}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Current Avatar Preview -->
+            <div class="col-md-5">
+                <div class="avatar-preview-wrapper">
+                    <h5>Current Avatar</h5>
+                    {% if profile_user.profile.avatar %}
+                        <img src="{{ profile_user.profile.avatar.url }}" class="avatar-preview" alt="Current avatar">
+                    {% else %}
+                        <div class="avatar-preview-placeholder">
+                            {{ profile_user.username|first|upper }}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
         </div>
     </div>
 </div>
+
+<link rel="stylesheet" href="{% static 'css/forms.css' %}">
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const avatarInput = document.querySelector('input[type="file"][name="avatar"]');
+    const avatarPreview = document.querySelector('.avatar-preview, .avatar-preview-placeholder');
+    
+    if (avatarInput && avatarPreview) {
+        avatarInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    if (avatarPreview.tagName === 'IMG') {
+                        avatarPreview.src = e.target.result;
+                    } else {
+                        const img = document.createElement('img');
+                        img.src = e.target.result;
+                        img.className = 'avatar-preview';
+                        avatarPreview.parentNode.replaceChild(img, avatarPreview);
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+});
+</script>
 {% endblock %}

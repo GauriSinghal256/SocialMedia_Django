@@ -1,25 +1,79 @@
-{% extends "layout.html"%}
+{% extends "layout.html" %}
+{% load static %}
 
 {% block title %}
-    Chai aur Tweet
+    {% if form.instance.pk %}Edit Tweet{% else %}Create Tweet{% endif %}
 {% endblock %}
 
 {% block content %}
-    <h1 class="text-center mt-4">Welcome Broo..What's in your !!!</h1>
-    <h2> 
-        {%if form.instance.pk %}
-        Edit Tweet 
-        {% else %} 
-        Create Tweet 
-        {% endif %}  
-    </h2>
+<div class="form-container">
+    <div class="form-card">
+        <div class="form-header">
+            <h2>
+                {% if form.instance.pk %}
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="me-2" style="display: inline-block; vertical-align: middle;">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                    </svg>
+                    Edit Tweet
+                {% else %}
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="me-2" style="display: inline-block; vertical-align: middle;">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    Create Tweet
+                {% endif %}
+            </h2>
+            <p>Share your thoughts with the world</p>
+        </div>
 
-    <form method="POST" enctype="multipart/form-data" class="form">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit" class="btn btn-warning">Submit</button>
-    </form>
-    <a href="{% url 'tweet_list' %}">Back to Tweet List</a>
+        <form method="POST" enctype="multipart/form-data" class="modern-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="{{ form.text.id_for_label }}" class="form-label">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    What's on your mind? *
+                </label>
+                {{ form.text }}
+                {% if form.text.errors %}
+                    <div class="error-message">{{ form.text.errors }}</div>
+                {% endif %}
+                <small class="help-text">Maximum 280 characters</small>
+            </div>
 
+            <div class="form-group">
+                <label for="{{ form.photo.id_for_label }}" class="form-label">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                    Add Photo (Optional)
+                </label>
+                <div class="file-input-wrapper">
+                    {{ form.photo }}
+                    {% if form.instance.photo %}
+                        <div class="image-preview">
+                            <img src="{{ form.instance.photo.url }}" alt="Current photo">
+                        </div>
+                    {% endif %}
+                </div>
+                {% if form.photo.errors %}
+                    <div class="error-message">{{ form.photo.errors }}</div>
+                {% endif %}
+            </div>
 
+            <div class="form-actions">
+                <a href="{% url 'tweet_list' %}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    {% if form.instance.pk %}Update{% else %}Post{% endif %} Tweet
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<link rel="stylesheet" href="{% static 'css/forms.css' %}">
 {% endblock %}

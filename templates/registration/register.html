@@ -1,64 +1,107 @@
 {% extends "layout.html" %}
+{% load static %}
 {% load widget_tweaks %}
 
 {% block title %}Register{% endblock %}
 
 {% block content %}
-<div class="container mt-5" style="max-width: 500px;">
-    <h2 class="mb-4 text-center">Register</h2>
-
-    <form method="post">
-        {% csrf_token %}
-
-        <!-- Username -->
-        <div class="mb-3">
-            {{ form.username.label_tag }}
-            {{ form.username|add_class:"form-control" }}
-            {% if form.username.errors %}
-                <div class="text-danger">{{ form.username.errors }}</div>
-            {% endif %}
+<div class="form-container">
+    <div class="form-card">
+        <div class="form-header">
+            <h2>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="me-2" style="display: inline-block; vertical-align: middle;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+                </svg>
+                Create Account
+            </h2>
+            <p>Join our community today</p>
         </div>
 
-        <!-- Email -->
-        <div class="mb-3">
-            {{ form.email.label_tag }}
-            {{ form.email|add_class:"form-control" }}
-            {% if form.email.errors %}
-                <div class="text-danger">{{ form.email.errors }}</div>
-            {% endif %}
-        </div>
+        <form method="post" class="modern-form">
+            {% csrf_token %}
 
-        <!-- Password -->
-        <div class="mb-3">
-            {{ form.password1.label_tag }}
-            {{ form.password1|add_class:"form-control" }}
-            {% if form.password1.errors %}
-                <div class="text-danger">{{ form.password1.errors }}</div>
-            {% endif %}
-        </div>
+            <div class="form-group">
+                <label for="{{ form.username.id_for_label }}" class="form-label">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                    </svg>
+                    Username *
+                </label>
+                {{ form.username|add_class:"form-control" }}
+                {% if form.username.errors %}
+                    <div class="error-message">{{ form.username.errors }}</div>
+                {% endif %}
+            </div>
 
-        <div class="mb-3">
-            {{ form.password2.label_tag }}
-            {{ form.password2|add_class:"form-control" }}
-            {% if form.password2.errors %}
-                <div class="text-danger">{{ form.password2.errors }}</div>
-            {% endif %}
-        </div>
+            <div class="form-group">
+                <label for="{{ form.email.id_for_label }}" class="form-label">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                    </svg>
+                    Email *
+                </label>
+                {{ form.email|add_class:"form-control" }}
+                {% if form.email.errors %}
+                    <div class="error-message">{{ form.email.errors }}</div>
+                {% endif %}
+            </div>
 
-        <!-- Account Type -->
-        <div class="mb-3">
-            <label class="form-label"><strong>Account Type:</strong></label>
-            {% for radio in form.is_private %}
-                <div class="form-check">
-                    {{ radio.tag }} {{ radio.choice_label }}
-                </div>
-            {% endfor %}
-            {% if form.is_private.errors %}
-                <div class="text-danger">{{ form.is_private.errors }}</div>
-            {% endif %}
-        </div>
+            <div class="form-group">
+                <label for="{{ form.password1.id_for_label }}" class="form-label">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                    Password *
+                </label>
+                {{ form.password1|add_class:"form-control" }}
+                {% if form.password1.errors %}
+                    <div class="error-message">{{ form.password1.errors }}</div>
+                {% endif %}
+            </div>
 
-        <button type="submit" class="btn btn-primary w-100">Register</button>
-    </form>
+            <div class="form-group">
+                <label for="{{ form.password2.id_for_label }}" class="form-label">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                    </svg>
+                    Confirm Password *
+                </label>
+                {{ form.password2|add_class:"form-control" }}
+                {% if form.password2.errors %}
+                    <div class="error-message">{{ form.password2.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                    Account Type
+                </label>
+                {% for radio in form.is_private %}
+                    <div class="form-check">
+                        {{ radio.tag }}
+                        <label for="{{ radio.id_for_label }}" class="form-check-label">{{ radio.choice_label }}</label>
+                    </div>
+                {% endfor %}
+                {% if form.is_private.errors %}
+                    <div class="error-message">{{ form.is_private.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'login' %}" class="btn btn-secondary">Already have an account?</a>
+                <button type="submit" class="btn btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+                    </svg>
+                    Register
+                </button>
+            </div>
+        </form>
+    </div>
 </div>
+
+<link rel="stylesheet" href="{% static 'css/forms.css' %}">
 {% endblock %}

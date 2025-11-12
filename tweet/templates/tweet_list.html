@@ -1,12 +1,90 @@
 {% extends "layout.html" %}
+{% load static %}
 
 {% block title %}
     Chai aur Tweet
 {% endblock %}
 
 {% block content %}
-<h1 class="text-center mt-4">Welcome to the Tweet Page</h1>
-<a class="btn btn-primary mb-4" href="{% url 'tweet_create' %}">Create a tweet</a>
+<div class="content-header">
+    <h1>Welcome to the Tweet Page</h1>
+    <div class="header-actions">
+        <a class="btn btn-primary create-tweet-btn" href="{% url 'tweet_create' %}">+ Create a Tweet</a>
+        {% if user.is_authenticated %}
+        <a class="btn btn-success create-story-btn" href="{% url 'story_create' %}">+ Create Story</a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Stories Section -->
+{% if user.is_authenticated and stories_list %}
+<div class="stories-section">
+    <div class="stories-container">
+        {% for story_group in stories_list %}
+            <div class="story-item" data-user-id="{{ story_group.user.id }}">
+                <div class="story-avatar-wrapper">
+                    {% if story_group.user.profile.avatar %}
+                        <img src="{{ story_group.user.profile.avatar.url }}" 
+                             class="story-avatar" 
+                             alt="{{ story_group.user.username }}">
+                    {% else %}
+                        <div class="story-avatar-placeholder">
+                            {{ story_group.user.username|first|upper }}
+                        </div>
+                    {% endif %}
+                    <div class="story-ring"></div>
+                </div>
+                <div class="story-username">{{ story_group.user.username|truncatechars:10 }}</div>
+                <div class="story-preview" style="display: none;">
+                    <div class="story-viewer">
+                        <div class="story-viewer-header">
+                            <div class="story-viewer-user">
+                                {% if story_group.user.profile.avatar %}
+                                    <img src="{{ story_group.user.profile.avatar.url }}" 
+                                         class="story-viewer-avatar" 
+                                         alt="{{ story_group.user.username }}">
+                                {% else %}
+                                    <div class="story-viewer-avatar-placeholder">
+                                        {{ story_group.user.username|first|upper }}
+                                    </div>
+                                {% endif %}
+                                <span>{{ story_group.user.username }}</span>
+                            </div>
+                            <button class="story-close-btn">&times;</button>
+                        </div>
+                        <div class="story-content-wrapper">
+                            {% for story in story_group.stories %}
+                                <div class="story-content" data-story-id="{{ story.id }}">
+                                    <div class="story-progress-bar">
+                                        <div class="story-progress"></div>
+                                    </div>
+                                    <div class="story-images">
+                                        {% for img in story.images.all %}
+                                            <div class="story-image-item">
+                                                <img src="{{ img.image.url }}" alt="{{ story.title }}">
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                    <div class="story-info">
+                                        <h3>{{ story.title }}</h3>
+                                        {% if story.description %}
+                                            <p>{{ story.description }}</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <div class="story-nav">
+                            <button class="story-prev-btn">‹</button>
+                            <button class="story-next-btn">›</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
 
 <div class="container">
     <div class="masonry">
@@ -16,71 +94,103 @@
                     <img src="{{ tweet.photo.url }}" class="card-img-top" alt="{{ tweet.text|truncatewords:5 }}">
                 {% endif %}
                 <div class="card-body">
-                    <h5 class="card-title">{{ tweet.user.username }}</h5>
+                    <h5 class="card-title">
+                        <a href="{% url 'profile' tweet.user.username %}" style="text-decoration: none; color: inherit;">
+                            @{{ tweet.user.username }}
+                        </a>
+                    </h5>
                     <p class="card-text">{{ tweet.text }}</p>
-                    {% if tweet.user == user %}
-                        <a href="{% url 'tweet_edit' tweet.id %}" class="btn btn-primary btn-sm">Edit</a>
-                        <a href="{% url 'tweet_delete' tweet.id %}" class="btn btn-danger btn-sm">Delete</a>
-                    {% endif %}
-                    {% if tweet.user != user %}
-                       <div class="position-absolute bottom-0 start-0 p-1">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" 
-                        viewBox="0 0 640 640" >
-                        <path d="M305 151.1L320 171.8L335 151.1C360 116.5 400.2 96 442.9 96C516.4 96 576 155.6 576 229.1L576 231.7C576 343.9 436.1 474.2 363.1 529.9C350.7 539.3 335.5 544 320 544C304.5 544 289.2 539.4 276.9 529.9C203.9 474.2 64 343.9 64 231.7L64 229.1C64 155.6 123.6 96 197.1 96C239.8 96 280 116.5 305 151.1z"/>
-                       </svg>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" 
-                        viewBox="0 0 640 640">
-                        <path d="M576 304C576 436.5 461.4 544 320 544C282.9 544 247.7 536.6 215.9 523.3L97.5 574.1C88.1 578.1 77.3 575.8 70.4 568.3C63.5 560.8 62 549.8 66.8 540.8L115.6 448.6C83.2 408.3 64 358.3 64 304C64 171.5 178.6 64 320 64C461.4 64 576 171.5 576 304z"/>
-                    </svg>
-                      </div>
-                   {% endif %}
+                    <small class="text-muted">{{ tweet.created_at|date:"M d, Y H:i" }}</small>
+                    
+                    <!-- Action buttons: Like and Comment -->
+                    <div class="action-buttons">
+                        <div class="action-buttons-left">
+                            <!-- Like Button -->
+                            {% if user.is_authenticated %}
+                            <button class="btn-like btn btn-sm p-0 border-0 bg-transparent {% if tweet.is_liked %}liked{% endif %}" 
+                                    data-tweet-id="{{ tweet.id }}" 
+                                    data-is-liked="{% if tweet.is_liked %}true{% else %}false{% endif %}">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 640 640" class="like-icon">
+                                    <path d="M305 151.1L320 171.8L335 151.1C360 116.5 400.2 96 442.9 96C516.4 96 576 155.6 576 229.1L576 231.7C576 343.9 436.1 474.2 363.1 529.9C350.7 539.3 335.5 544 320 544C304.5 544 289.2 539.4 276.9 529.9C203.9 474.2 64 343.9 64 231.7L64 229.1C64 155.6 123.6 96 197.1 96C239.8 96 280 116.5 305 151.1z"/>
+                                </svg>
+                                <span class="like-count ms-1">{{ tweet.like_count|default:0 }}</span>
+                            </button>
+                            
+                            <!-- Comment Button -->
+                            <button class="btn-comment-toggle btn btn-sm p-0 border-0 bg-transparent text-muted" 
+                                    data-tweet-id="{{ tweet.id }}"
+                                    type="button">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 640 640" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M576 304C576 436.5 461.4 544 320 544C282.9 544 247.7 536.6 215.9 523.3L97.5 574.1C88.1 578.1 77.3 575.8 70.4 568.3C63.5 560.8 62 549.8 66.8 540.8L115.6 448.6C83.2 408.3 64 358.3 64 304C64 171.5 178.6 64 320 64C461.4 64 576 171.5 576 304z"/>
+                                </svg>
+                                <span class="comment-count ms-1">{{ tweet.comment_count|default:0 }}</span>
+                            </button>
+                            {% else %}
+                            <span class="text-muted">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 640 640" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M305 151.1L320 171.8L335 151.1C360 116.5 400.2 96 442.9 96C516.4 96 576 155.6 576 229.1L576 231.7C576 343.9 436.1 474.2 363.1 529.9C350.7 539.3 335.5 544 320 544C304.5 544 289.2 539.4 276.9 529.9C203.9 474.2 64 343.9 64 231.7L64 229.1C64 155.6 123.6 96 197.1 96C239.8 96 280 116.5 305 151.1z"/>
+                                </svg>
+                                <span class="ms-1">{{ tweet.like_count|default:0 }}</span>
+                            </span>
+                            <span class="text-muted ms-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 640 640" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M576 304C576 436.5 461.4 544 320 544C282.9 544 247.7 536.6 215.9 523.3L97.5 574.1C88.1 578.1 77.3 575.8 70.4 568.3C63.5 560.8 62 549.8 66.8 540.8L115.6 448.6C83.2 408.3 64 358.3 64 304C64 171.5 178.6 64 320 64C461.4 64 576 171.5 576 304z"/>
+                                </svg>
+                                <span class="ms-1">{{ tweet.comment_count|default:0 }}</span>
+                            </span>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Edit/Delete buttons for tweet owner -->
+                        {% if tweet.user == user %}
+                        <div class="action-buttons-right">
+                            <a href="{% url 'tweet_edit' tweet.id %}" class="btn btn-primary btn-sm">Edit</a>
+                            <a href="{% url 'tweet_delete' tweet.id %}" class="btn btn-danger btn-sm">Delete</a>
+                        </div>
+                        {% endif %}
+                    </div>
                 </div>
+                
+                <!-- Inline Comments Section -->
+                {% if user.is_authenticated %}
+                <div class="comments-section" id="commentsSection{{ tweet.id }}" style="display: none;">
+                    <div class="comments-container-inline" id="commentsContainer{{ tweet.id }}">
+                        <div class="loading-state">
+                            <p class="text-muted text-center py-2">Loading comments...</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Comment form -->
+                    <div class="comment-form-inline">
+                        <form class="comment-form" data-tweet-id="{{ tweet.id }}">
+                            {% csrf_token %}
+                            <div class="comment-input-wrapper-inline">
+                                <input type="text" 
+                                       class="form-control comment-input-inline" 
+                                       placeholder="Write a comment..." 
+                                       name="comment_text" 
+                                       id="commentInput{{ tweet.id }}" 
+                                       required>
+                                <button class="btn btn-primary btn-sm comment-submit-btn-inline" type="submit">
+                                    Post
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                {% endif %}
             </div>
         {% endfor %}
     </div>
 </div>
 
-<style>
-/* Masonry layout */
-.masonry {
-    column-count: 5;          /* number of columns on large screens */
-    column-gap: 1rem;         /* space between columns */
-    padding: 0.5rem;
-}
+<!-- External CSS -->
+<link rel="stylesheet" href="{% static 'css/tweet_list.css' %}">
+<link rel="stylesheet" href="{% static 'css/tweet_cards.css' %}">
+<link rel="stylesheet" href="{% static 'css/comments.css' %}">
+<link rel="stylesheet" href="{% static 'css/stories.css' %}">
 
-.masonry .card {
-    display: inline-block;
-    width: 100%;
-    margin-bottom: 1rem;
-    break-inside: avoid;
-    border-radius: 8px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-    overflow: hidden;
-}
-
-/* Images inside cards */
-.masonry .card img {
-    width: 100%;
-    height: auto;
-    display: block;
-    object-fit: cover;
-}
-
-/* Responsive breakpoints */
-@media (max-width: 1400px) {
-    .masonry { column-count: 4; }
-}
-
-@media (max-width: 1200px) {
-    .masonry { column-count: 3; }
-}
-
-@media (max-width: 768px) {
-    .masonry { column-count: 2; }
-}
-
-@media (max-width: 576px) {
-    .masonry { column-count: 1; }
-}
-</style>
+<!-- External JavaScript -->
+<script src="{% static 'js/tweet_list.js' %}"></script>
+<script src="{% static 'js/stories.js' %}"></script>
 {% endblock %}

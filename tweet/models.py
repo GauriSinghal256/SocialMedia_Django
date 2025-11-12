@@ -12,6 +12,20 @@ class Tweet(models.Model):
     def __str__(self):
         return f'{self.user.username} - {self.text[:10]}'
     
+    def get_like_count(self):
+        """Returns the total number of likes for this tweet"""
+        return self.likes.count()
+    
+    def is_liked_by_user(self, user):
+        """Check if a user has liked this tweet"""
+        if not user.is_authenticated:
+            return False
+        return self.likes.filter(user=user).exists()
+    
+    def get_comment_count(self):
+        """Returns the total number of comments for this tweet"""
+        return self.comments.count()
+    
 
 
 class Profile(models.Model):
@@ -24,6 +38,35 @@ class Profile(models.Model):
 
     def __str__(self):
         return f'{self.user.username} Profile'
+
+
+class Like(models.Model):
+    """Model to store likes on tweets"""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='likes')
+    tweet = models.ForeignKey(Tweet, on_delete=models.CASCADE, related_name='likes')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('user', 'tweet')  # Prevent duplicate likes
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.user.username} liked {self.tweet.id}'
+
+
+class Comment(models.Model):
+    """Model to store comments on tweets"""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='comments')
+    tweet = models.ForeignKey(Tweet, on_delete=models.CASCADE, related_name='comments')
+    text = models.TextField(max_length=500)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.user.username} commented on {self.tweet.id}'
    
     
 from django.db.models.signals import post_save
